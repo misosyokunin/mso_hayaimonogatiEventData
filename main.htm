@@ -411,6 +411,14 @@ u{
 				<section>
 					<h2>🆙更新履歴</h2>
 					<aside>
+						<h3>2027/01/01</h3>
+						<p>🔵　S132に対応しました。
+					</aside>
+					<aside>
+						<h3>2026/09/01</h3>
+						<p>🔵　S128に対応しました。
+					</aside>
+					<aside>
 						<h3>2026/05/01</h3>
 						<p>🔵　S124に対応しました。
 						<p>🔵　<a href="./main.htm?page=PlayerData">プレイヤー挑戦データ</a>内のクエストデータに「挑戦者数」を追加しました（初期値は非表示）。</p>
@@ -489,6 +497,8 @@ const SEASONS = {
 	"S116": "https://minesweeper.online/img/candies/drink/468.svg?v5",
 	"S120": "https://minesweeper.online/img/candies/candy/528.svg?v5",
 	"S124": "https://minesweeper.online/img/candies/egg/408.svg?v5",
+	"S128": "https://minesweeper.online/img/candies/drink/468.svg?v5",
+	"S132": "https://minesweeper.online/img/candies/candy/528.svg?v5",
 };
 
 const SessionStorage = new class{
@@ -668,14 +678,13 @@ function sortTable(tar){
 		return;
 	}
 	
-	const table = tar.closest("table");
-	const ths = table.querySelectorAll(":scope > thead > tr > th");
-	const thnum = Array.from(ths).findIndex((th) => th === tar) + 1;
+	const thnum = tar.cellIndex + 1;
 	
+	const table = tar.closest("table");
 	const tbody = table.querySelector(":scope > tbody");
 	const tds = tbody.querySelectorAll(`:scope > tr > td:nth-child(${thnum})`);
 	const datas = Array.from(tds).map((td, index) => {
-		const str = td.dataset.truenum ?? td.textContent;
+		const str = td.dataset.sortnum ?? td.textContent;
 		const compstr = isNaN(str) ? str : Number(str);
 		return [compstr, index];
 	});
@@ -687,16 +696,16 @@ function sortTable(tar){
 			s = 1;
 		}else if(a[0] < b[0]){
 			s = -1;
-		}else{
-			s = 0;
 		}
 		return s * kei;
 	});
 	
+	const fragment = document.createDocumentFragment();
+	fragment.append(tbody);
 	const trs = tbody.querySelectorAll(":scope > tr");
-	datas.forEach((data) => {
-		tbody.append(trs[data[1]]);
-	});
+	
+	datas.forEach(data => tbody.append(trs[data[1]]));
+	table.append(fragment);
 }
 function splitArray(arr, add){
 /*
@@ -1870,7 +1879,7 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							td.textContent = `L${data["L"]}`;
-							td.dataset.truenum = data["level"];
+							td.dataset.sortnum = data["level"];
 						},
 					},
 					{
@@ -1882,10 +1891,10 @@ new PageData({
 						"makeTD": (td, data) => {
 							const a = document.createElement("a");
 							a.href = `?page=MissionData&mission_id=${data["MissionID"]}`;
-							[td.dataset.truenum, a.textContent] = getDecodeMissionDetail(data["D"]);
+							[td.dataset.sortnum, a.textContent] = getDecodeMissionDetail(data["D"]);
 							td.append(a);
 /*
-							[td.dataset.truenum, td.textContent] = getDecodeMissionDetail(data["D"]);
+							[td.dataset.sortnum, td.textContent] = getDecodeMissionDetail(data["D"]);
 */
 						},
 					},
@@ -1899,7 +1908,7 @@ new PageData({
 						"makeTD": (td, data) => {
 							const src = `${IMG_DOMAIN}${data["I"]}`;
 							const kind = EVENTPOINT_KIND_IMAGE_HASHS[src]
-							td.dataset.truenum = kind;
+							td.dataset.sortnum = kind;
 							const img = document.createElement("img");
 							img.src = src;
 							img.setAttribute("alt", EVENTPOINT_KIND_NAMES[kind]);
@@ -1953,7 +1962,7 @@ new PageData({
 							text-align: right;
 						`,
 						"makeTD": (td, data) => {
-							[td.dataset.truenum, td.textContent] = getDivision(data["P"], data["level"]);
+							[td.dataset.sortnum, td.textContent] = getDivision(data["P"], data["level"]);
 						},
 					},
 					{
@@ -2002,7 +2011,7 @@ new PageData({
 						"style": `
 						`,
 						"makeTD": (td, data) => {
-							td.dataset.truenum = data[2]
+							td.dataset.sortnum = data[2]
 							if(data[1]){
 								const img = document.createElement("img");
 								img.src = data[1];
@@ -2054,7 +2063,7 @@ new PageData({
 							text-align: right;
 						`,
 						"makeTD": (td, data) => {
-							[td.dataset.truenum, td.textContent] = getDivision(data[3]["eps"], data[3]["levels"]);
+							[td.dataset.sortnum, td.textContent] = getDivision(data[3]["eps"], data[3]["levels"]);
 						},
 					},
 					{
@@ -2065,7 +2074,7 @@ new PageData({
 							text-align: right;
 						`,
 						"makeTD": (td, data) => {
-							[td.dataset.truenum, td.textContent] = getDivision(data[3]["eps"], data[3]["count"]);
+							[td.dataset.sortnum, td.textContent] = getDivision(data[3]["eps"], data[3]["count"]);
 						},
 					},
 				],
@@ -2252,7 +2261,7 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							td.textContent = `L${data["L"]}`;
-							td.dataset.truenum = data["level"];
+							td.dataset.sortnum = data["level"];
 						},
 					},
 					{
@@ -2264,10 +2273,10 @@ new PageData({
 						"makeTD": (td, data) => {
 							const a = document.createElement("a");
 							a.href = `?page=${this.id}&mission_id=${data["ID"]}`;
-							[td.dataset.truenum, a.textContent] = getDecodeMissionDetail(data["D"]);
+							[td.dataset.sortnum, a.textContent] = getDecodeMissionDetail(data["D"]);
 							td.append(a);
 /*
-							[td.dataset.truenum, td.textContent] = getDecodeMissionDetail(data["D"]);
+							[td.dataset.sortnum, td.textContent] = getDecodeMissionDetail(data["D"]);
 */
 						},
 					},
@@ -2280,10 +2289,10 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							const src = `${IMG_DOMAIN}${data["I"]}`;
-							td.dataset.truenum = EVENTPOINT_KIND_IMAGE_HASHS[src];
+							td.dataset.sortnum = EVENTPOINT_KIND_IMAGE_HASHS[src];
 							const img = document.createElement("img");
 							img.src = src;
-							img.setAttribute("alt", EVENTPOINT_KIND_NAMES[td.dataset.truenum]);
+							img.setAttribute("alt", EVENTPOINT_KIND_NAMES[td.dataset.sortnum]);
 							td.append(img);
 						},
 					},
@@ -2324,7 +2333,7 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							if(isNaN(data["pop"][0])){
-								td.dataset.truenum = 0;
+								td.dataset.sortnum = 0;
 								const u = document.createElement("u");
 								u.textContent = NaN;
 								u.addEventListener("click", () => {
@@ -2336,7 +2345,7 @@ new PageData({
 								})
 								td.append(u);
 							}else{
-								[td.dataset.truenum, td.textContent] = data["pop"];
+								[td.dataset.sortnum, td.textContent] = data["pop"];
 							}
 						},
 					},
@@ -2348,7 +2357,7 @@ new PageData({
 							text-align: right;
 						`,
 						"makeTD": (td, data) => {
-							[td.dataset.truenum, td.textContent] = getDivision(getEP(data["level"], data["Ws"].length), data["level"]);
+							[td.dataset.sortnum, td.textContent] = getDivision(getEP(data["level"], data["Ws"].length), data["level"]);
 						},
 					},
 					{
@@ -2406,7 +2415,7 @@ new PageData({
 						"style": `
 						`,
 						"makeTD": (td, data) => {
-							td.dataset.truenum = data[2]
+							td.dataset.sortnum = data[2]
 							if(data[1]){
 								const img = document.createElement("img");
 								img.src = data[1];
@@ -2459,7 +2468,7 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							if(data[3]["popa"].includes(NaN)){
-								td.dataset.truenum = 0;
+								td.dataset.sortnum = 0;
 								const u = document.createElement("u");
 								u.textContent = NaN;
 								u.addEventListener("click", () => {
@@ -2470,7 +2479,7 @@ new PageData({
 								})
 								td.append(u);
 							}else{
-								[td.dataset.truenum, td.textContent] = calcTrimAverage(data[3]["popa"], 0);
+								[td.dataset.sortnum, td.textContent] = calcTrimAverage(data[3]["popa"], 0);
 							}
 						},
 					},
@@ -2537,7 +2546,7 @@ new PageData({
 						`,
 						"makeTD": (td, data) => {
 							td.textContent = `L${data["L"]}`;
-							td.dataset.truenum = data["level"];
+							td.dataset.sortnum = data["level"];
 						},
 					},
 					{
@@ -2567,7 +2576,7 @@ new PageData({
 						"makeTD": (td, data) => {
 							const src = `${IMG_DOMAIN}${data["I"]}`;
 							const kind = EVENTPOINT_KIND_IMAGE_HASHS[src]
-							td.dataset.truenum = kind;
+							td.dataset.sortnum = kind;
 							const img = document.createElement("img");
 							img.src = src;
 							img.setAttribute("alt", EVENTPOINT_KIND_NAMES[kind]);
@@ -2668,7 +2677,7 @@ new PageData({
 							text-align: right;
 						`,
 						"makeTD": (td, pid, rank) => {
-							[td.dataset.truenum, td.textContent] = getDivision(getEP(data["level"], rank), data["level"]);
+							[td.dataset.sortnum, td.textContent] = getDivision(getEP(data["level"], rank), data["level"]);
 						},
 					},
 				],
@@ -2754,7 +2763,7 @@ new PageData({
 								"style": `
 								`,
 								"makeTD": (td, key, data) => {
-									[td.dataset.truenum, td.textContent] = getDecodeMissionDetail(key);
+									[td.dataset.sortnum, td.textContent] = getDecodeMissionDetail(key);
 								},
 							},
 							{
@@ -2773,7 +2782,7 @@ new PageData({
 										span.textContent = `L${level}`;
 										li.append(span);
 									});
-									td.dataset.truenum = data["levels"].length;
+									td.dataset.sortnum = data["levels"].length;
 								},
 							},
 							{
@@ -2796,7 +2805,7 @@ new PageData({
 										a.textContent = id;
 										li.append(a);
 									});
-									td.dataset.truenum = data["ids"].length;
+									td.dataset.sortnum = data["ids"].length;
 								},
 							},
 							{
@@ -2814,7 +2823,7 @@ new PageData({
 										ul.append(li);
 										const span = document.createElement("span");
 										if(isNaN(pop)){
-											td.dataset.truenum = 0;
+											td.dataset.sortnum = 0;
 											const u = document.createElement("u");
 											u.textContent = NaN;
 											u.addEventListener("click", () => {
@@ -2830,7 +2839,7 @@ new PageData({
 										}
 										li.append(span);
 									});
-									td.dataset.truenum = data["pops"].length;
+									td.dataset.sortnum = data["pops"].length;
 								},
 							},
 							{
@@ -2842,7 +2851,7 @@ new PageData({
 								`,
 								"makeTD": (td, key, data) => {
 									if(isNaN(data["s_pops"])){
-										td.dataset.truenum = 0;
+										td.dataset.sortnum = 0;
 										const u = document.createElement("u");
 										u.textContent = NaN;
 										u.addEventListener("click", () => {
@@ -2853,7 +2862,7 @@ new PageData({
 										})
 										td.append(u);
 									}else{
-										[td.dataset.truenum, td.textContent] = getDivision(data["s_pops"], data["ids"].length);
+										[td.dataset.sortnum, td.textContent] = getDivision(data["s_pops"], data["ids"].length);
 									}
 								},
 							},
@@ -2944,7 +2953,7 @@ new PageData({
 									text-align: right;
 								`,
 								"makeTD": (td, key, data) => {
-									td.dataset.truenum = data["percent"];
+									td.dataset.sortnum = data["percent"];
 									td.textContent = data["percent"];
 								},
 							},
@@ -3126,7 +3135,7 @@ new PageData({
 										a.textContent = Players[pid];
 										li.append(a);
 									});
-									td.dataset.truenum = pids.length;
+									td.dataset.sortnum = pids.length;
 								},
 							},
 							{
@@ -3151,7 +3160,7 @@ new PageData({
 								`,
 								"makeTD": (td, pids, data) => {
 									const span = document.createElement("span");
-									[td.dataset.truenum, span.textContent] = getDivision(data["count"]*100, this.challengableMissions);
+									[td.dataset.sortnum, span.textContent] = getDivision(data["count"]*100, this.challengableMissions);
 									td.append(span);
 								},
 							},
